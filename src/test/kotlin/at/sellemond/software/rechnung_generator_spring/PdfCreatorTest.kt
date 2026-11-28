@@ -117,6 +117,18 @@ internal class PdfCreatorTest {
     }
 
     @Test
+    internal fun `sub-cent stundensatz is shown exactly and full days stay exact`() {
+        val kunde = kundenProperties().apply { setProperty("stundensatz", "88.125") }
+
+        val text = extractText(createRechnung(hours = BigDecimal("16"), kunde = kunde))
+
+        // 2 days of 8 h at 705 €/day = 1410.00
+        assertThat(text)
+            .contains("88.125")
+            .contains("1410.00")
+    }
+
+    @Test
     internal fun `reverse charge notice text is configurable`() {
         val creator = PdfCreator(abrechnungProperties.copy(reverseChargeHinweis = "Reverse Charge – Steuerschuldnerschaft des Leistungsempfängers"))
         val kunde = kundenProperties().apply {

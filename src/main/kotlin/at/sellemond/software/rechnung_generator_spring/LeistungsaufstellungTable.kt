@@ -32,7 +32,10 @@ class LeistungsaufstellungTable : Table(6) {
     }
 
     fun addStundensatz(stundensatz: Double): LeistungsaufstellungTable {
-        addParagraphToCol(3, formatCurrency(BigDecimal.valueOf(stundensatz)))
+        // Keep sub-cent rates (e.g. 705 € / 8 h = 88.125) visible instead of rounding them to 88.13,
+        // so the shown rate times the hours matches the net amount.
+        val rate = BigDecimal.valueOf(stundensatz)
+        addParagraphToCol(3, if (rate.stripTrailingZeros().scale() > 2) rate.stripTrailingZeros().toPlainString() else formatCurrency(rate))
         return this
     }
 
