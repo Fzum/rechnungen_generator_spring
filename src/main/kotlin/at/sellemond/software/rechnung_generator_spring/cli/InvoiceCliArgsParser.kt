@@ -34,8 +34,10 @@ class InvoiceCliArgsParser {
             throw CliValidationException("MISSING_HOURS", "--hours is required when --hours-source=manual")
         }
 
-        val mail = bool(args, "mail", default = true)
-        val open = bool(args, "open", default = true)
+        // `--no-email`/`--no-mail` and `--no-open` are shorthands for `--mail=false`/`--open=false`
+        // and always win, so the headless mode can run on machines without a desktop (Linux, CI).
+        val mail = bool(args, "mail", default = true) && !args.containsOption("no-email") && !args.containsOption("no-mail")
+        val open = bool(args, "open", default = true) && !args.containsOption("no-open")
 
         val reportPdfPath = opt(args, "report-pdf")?.let { Path.of(it) }
         if (mail) {

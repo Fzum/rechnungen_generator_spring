@@ -105,7 +105,19 @@ java -jar rechnung_generator_spring-0.0.1-SNAPSHOT.jar generate \
   --report-pdf=<pfad> \      # Pflicht wenn --mail=true; wird an den Entwurf angehängt
   --mail=true|false \        # Apple-Mail-Entwurf öffnen (Default true)
   --open=true|false \        # PDF + Ordner im Finder öffnen (Default true)
+  --no-email \               # Kurzform für --mail=false (Alias: --no-mail)
+  --no-open \                # Kurzform für --open=false
   --format=text|json
+```
+
+**Linux / ohne Desktop:** Auf Betriebssystemen ohne Mail-/Finder-Integration (alles außer macOS und
+Windows, z. B. Linux oder CI-Container) startet die App trotzdem: Mail-Entwurf und Datei-Öffnen werden
+dann nur nach stderr geloggt. Für einen komplett unbeaufsichtigten Lauf:
+
+```
+java -jar rechnung_generator_spring-0.0.1-SNAPSHOT.jar generate \
+  --issuer=test-unternehmen --customer=test-kunde --period=2026-10 --hours=10 \
+  --no-email --no-open --format=json
 ```
 
 Bei `--format=json` steht auf **stdout** genau ein JSON-Objekt (Logs gehen nach stderr):

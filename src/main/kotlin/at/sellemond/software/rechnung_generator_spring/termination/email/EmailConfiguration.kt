@@ -13,10 +13,10 @@ data class EmailProperties(val subject: String, val body: String)
 class EmailInitiatorConfiguration {
 
     @Bean
-    fun emailInitiator(emailProperties: EmailProperties) =
+    fun emailInitiator(emailProperties: EmailProperties): EmailInitiator =
         when (getOperatingSystem()) {
             MAC -> MacEmailInitiator(emailProperties)
             WINDOWS -> WindowsEmailInitiator()
-            OTHER -> throw IllegalStateException("OS not supported")
+            OTHER -> LoggingEmailInitiator()
         }
 }

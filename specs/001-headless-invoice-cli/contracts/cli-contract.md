@@ -26,6 +26,8 @@ java -jar rechnung_generator_spring-0.0.1-SNAPSHOT.jar [generate] [options]
 | `--report-pdf=<path>` | cond. | — | Path to Harvest's official monthly PDF; **required** when `--mail=true`; attached verbatim |
 | `--mail=<true\|false>` | no | `true` | Open the Apple Mail draft for manual review |
 | `--open=<true\|false>` | no | `true` | Reveal the generated PDF + folder in Finder |
+| `--no-email` / `--no-mail` | no | — | Shorthand for `--mail=false`; wins over `--mail` |
+| `--no-open` | no | — | Shorthand for `--open=false`; wins over `--open` |
 | `--format=<text\|json>` | no | `text` | `json` prints a single machine-readable result to stdout |
 
 ## Output channels
@@ -48,6 +50,8 @@ java -jar rechnung_generator_spring-0.0.1-SNAPSHOT.jar [generate] [options]
 
 - The email draft is **opened, never sent** (`--mail=true`); with `--mail=false` no mail app is touched.
 - With `--mail=false --open=false` no desktop application is launched; PDF + JSON are still produced.
+- On an OS other than macOS/Windows (e.g. Linux) the app starts normally; mail and open steps are
+  logged to stderr instead of launching anything.
 - An explicit `--hours` always wins over a Harvest fetch.
 - The two attachments, when mail is enabled, are exactly the generated invoice PDF and the
   supplied `--report-pdf`, in that order.
