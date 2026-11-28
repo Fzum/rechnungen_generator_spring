@@ -5,7 +5,10 @@ data class Unternehmen(
     val name: String,
     val adresse: Adresse,
     val uid: String,
-    val contact: Contact
+    val contact: Contact,
+    val steuermodus: Steuermodus = Steuermodus.INLAND,
+    /** Stundensatz dieses Kunden; `null` heißt: `abrechnung.stundensatz` aus der application.yaml. */
+    val stundensatz: Double? = null
 ) {
     override fun toString(): String =
         "$name\n${adresse.strasse}\n${adresse.stadt}\n${adresse.land}\n${contact.telNr}\n${contact.website}"
