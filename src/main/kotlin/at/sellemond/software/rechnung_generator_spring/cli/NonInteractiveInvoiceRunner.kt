@@ -13,6 +13,7 @@ import at.sellemond.software.rechnung_generator_spring.termination.pathopener.Pa
 import at.sellemond.software.rechnung_generator_spring.util.RechnungUidGenerator
 import at.sellemond.software.rechnung_generator_spring.util.calculateNettobetrag
 import at.sellemond.software.rechnung_generator_spring.util.calculateUstBetrag
+import at.sellemond.software.rechnung_generator_spring.util.effectiveStundensatz
 import at.sellemond.software.rechnung_generator_spring.util.effectiveUst
 import org.springframework.boot.ApplicationArguments
 import org.springframework.stereotype.Component
@@ -73,7 +74,7 @@ class NonInteractiveInvoiceRunner(
         val kunde = UnternehmenPropertiesParser.parse(customerProps)
         val unternehmen = UnternehmenPropertiesParser.parse(issuerProps)
 
-        val net = calculateNettobetrag(hours, abrechnungProperties.stundensatz)
+        val net = calculateNettobetrag(hours, effectiveStundensatz(kunde, abrechnungProperties.stundensatz))
         val vatRaw = calculateUstBetrag(net, effectiveUst(kunde.steuermodus, abrechnungProperties.ust))
         val vat = vatRaw.setScale(2, HALF_UP)
         val gross = net.add(vatRaw).setScale(2, HALF_UP)

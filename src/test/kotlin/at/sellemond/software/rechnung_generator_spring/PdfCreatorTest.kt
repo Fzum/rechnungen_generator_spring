@@ -103,6 +103,20 @@ internal class PdfCreatorTest {
     }
 
     @Test
+    internal fun `customer specific stundensatz overrides the global one`() {
+        val kunde = kundenProperties().apply { setProperty("stundensatz", "120.50") }
+
+        val text = extractText(createRechnung(hours = BigDecimal("10"), kunde = kunde))
+
+        // net = 10 * 120.50 = 1205.00, USt 20 % = 241.00, gross = 1446.00
+        assertThat(text)
+            .contains("120.50")
+            .contains("1205.00")
+            .contains("20% Ust: 241.00")
+            .contains("Gesamtbetrag inkl. Ust: 1446.00")
+    }
+
+    @Test
     internal fun `reverse charge notice text is configurable`() {
         val creator = PdfCreator(abrechnungProperties.copy(reverseChargeHinweis = "Reverse Charge – Steuerschuldnerschaft des Leistungsempfängers"))
         val kunde = kundenProperties().apply {

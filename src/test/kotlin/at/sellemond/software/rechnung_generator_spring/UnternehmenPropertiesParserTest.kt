@@ -80,6 +80,29 @@ internal class UnternehmenPropertiesParserTest {
             .hasMessageContaining("reverse-charge")
     }
 
+    @Test
+    internal fun `stundensatz is optional`() {
+        assertThat(UnternehmenPropertiesParser.parse(minimalProperties()).stundensatz).isNull()
+    }
+
+    @Test
+    internal fun `should read stundensatz with dot or comma`() {
+        val dot = minimalProperties().apply { setProperty("stundensatz", "96.82") }
+        val comma = minimalProperties().apply { setProperty("stundensatz", " 110,5 ") }
+
+        assertThat(UnternehmenPropertiesParser.parse(dot).stundensatz).isEqualTo(96.82)
+        assertThat(UnternehmenPropertiesParser.parse(comma).stundensatz).isEqualTo(110.5)
+    }
+
+    @Test
+    internal fun `invalid stundensatz is rejected`() {
+        val properties = minimalProperties().apply { setProperty("stundensatz", "viel") }
+
+        assertThatThrownBy { UnternehmenPropertiesParser.parse(properties) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("stundensatz")
+    }
+
     private fun minimalProperties() = Properties().apply {
         load(getResourceAsStream("kunden/kunde.properties"))
     }

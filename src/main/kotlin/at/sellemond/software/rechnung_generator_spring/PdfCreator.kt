@@ -10,6 +10,7 @@ import at.sellemond.software.rechnung_generator_spring.util.RechnungUidGenerator
 import at.sellemond.software.rechnung_generator_spring.util.alignToBottom
 import at.sellemond.software.rechnung_generator_spring.util.calculateNettobetrag
 import at.sellemond.software.rechnung_generator_spring.util.calculateUstBetrag
+import at.sellemond.software.rechnung_generator_spring.util.effectiveStundensatz
 import at.sellemond.software.rechnung_generator_spring.util.effectiveUst
 import at.sellemond.software.rechnung_generator_spring.util.formatCurrency
 import at.sellemond.software.rechnung_generator_spring.util.toEuroFormat
@@ -43,7 +44,8 @@ class PdfCreator(private val abrechnungProperties: AbrechnungProperties) {
 
         val reverseCharge = kunde.steuermodus == Steuermodus.REVERSE_CHARGE
         val ust = effectiveUst(kunde.steuermodus, abrechnungProperties.ust)
-        val nettobetrag = calculateNettobetrag(stundenleistungPromptResult, abrechnungProperties.stundensatz)
+        val stundensatz = effectiveStundensatz(kunde, abrechnungProperties.stundensatz)
+        val nettobetrag = calculateNettobetrag(stundenleistungPromptResult, stundensatz)
         val ustBetrag = calculateUstBetrag(nettobetrag, ust)
 
         document
@@ -53,7 +55,7 @@ class PdfCreator(private val abrechnungProperties: AbrechnungProperties) {
             .add(getLeistungszeitraumParagraph(kunde, leistungszeitraumPromptResult))
             .add(Paragraph("Leistungszeitraum ${leistungszeitraumPromptResult.zeitraum}"))
             .add(Paragraph("Ihre (Kunden) UID Nr.: ${kunde.uid}"))
-            .add(getTable(stundenleistungPromptResult, abrechnungProperties, ust))
+            .add(getTable(stundenleistungPromptResult, abrechnungProperties, stundensatz, ust))
 
         if (reverseCharge) {
             document
@@ -93,14 +95,19 @@ class PdfCreator(private val abrechnungProperties: AbrechnungProperties) {
     private fun getAusstellungsdatumParagraph(): Paragraph =
         Paragraph("Wien, ${toEuroFormat(LocalDateTime.now())}").setTextAlignment(TextAlignment.RIGHT)
 
-    private fun getTable(stundenLeistung: BigDecimal, abrechnungProperties: AbrechnungProperties, ust: Int) =
+    private fun getTable(
+        stundenLeistung: BigDecimal,
+        abrechnungProperties: AbrechnungProperties,
+        stundensatz: Double,
+        ust: Int
+    ) =
         LeistungsaufstellungTable()
             .addMenge(stundenLeistung)
             .addEinheit(abrechnungProperties.einheit)
-            .addStundensatz(abrechnungProperties.stundensatz)
+            .addStundensatz(stundensatz)
             .addUst(ust)
             .addTaetigkeit(abrechnungProperties.taetigkeit)
-            .addBetrag(calculateNettobetrag(stundenLeistung, abrechnungProperties.stundensatz))
+            .addBetrag(calculateNettobetrag(stundenLeistung, stundensatz))
 
     private fun getUstBetragParagraph(ust: Int, ustBetrag: BigDecimal): Paragraph =
         Paragraph("$ust% Ust: ${formatCurrency(ustBetrag)}")

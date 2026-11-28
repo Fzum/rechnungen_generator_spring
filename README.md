@@ -40,6 +40,12 @@ uid=ATU12345678
 email=rechnungen@mein-kunde.at
 ```
 
+#### Stundensatz pro Kunde
+
+Jeder Kunde kann einen eigenen Stundensatz haben: `stundensatz=120.00` in der Kunden-Datei setzen
+(Punkt oder Komma als Dezimaltrennzeichen). Fehlt die Zeile, gilt `abrechnung.stundensatz` aus der
+`application.yaml`.
+
 #### Reverse Charge (Kunden im EU-Ausland)
 
 Für Geschäftskunden in einem anderen EU-Mitgliedstaat (z. B. Deutschland) geht bei Dienstleistungen
@@ -53,6 +59,7 @@ stadt=60311 Frankfurt am Main
 land=Deutschland
 uid=DE123456789
 email=rechnungen@example.com
+stundensatz=110.00
 steuer-modus=reverse-charge
 ```
 
