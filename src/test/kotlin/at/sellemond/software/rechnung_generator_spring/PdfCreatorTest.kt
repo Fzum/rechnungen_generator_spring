@@ -83,8 +83,44 @@ internal class PdfCreatorTest {
         assertThat(extractText(second)).contains("Gesamtbetrag inkl. Ust: 240.00")
     }
 
-    private fun createRechnung(hours: BigDecimal): String = pdfCreator.createRechnung(
-        UnternehmenPromptResult(kundenProperties(), unternehmenProperties()),
+    @Test
+    internal fun `reverse charge invoice has no USt, net total and the transfer-of-liability notice`() {
+        val kunde = kundenProperties().apply {
+            setProperty("land", "Deutschland")
+            setProperty("uid", "DE123456789")
+            setProperty("steuer-modus", "reverse-charge")
+        }
+
+        val text = extractText(createRechnung(hours = BigDecimal("12.5"), kunde = kunde))
+
+        assertThat(text)
+            .contains("Ihre (Kunden) UID Nr.: DE123456789")
+            .contains("UID NR.: ATU11111111")
+            .contains("Gesamtbetrag: 1250.00")
+            .contains("Übergang der Steuerschuld auf den Leistungsempfänger (Reverse Charge).")
+            .doesNotContain("Ust: ")
+            .doesNotContain("inkl. Ust")
+    }
+
+    @Test
+    internal fun `reverse charge notice text is configurable`() {
+        val creator = PdfCreator(abrechnungProperties.copy(reverseChargeHinweis = "Reverse Charge – Steuerschuldnerschaft des Leistungsempfängers"))
+        val kunde = kundenProperties().apply {
+            setProperty("uid", "DE123456789")
+            setProperty("steuer-modus", "reverse-charge")
+        }
+
+        val pdf = creator.createRechnung(
+            UnternehmenPromptResult(kunde, unternehmenProperties()),
+            LeistungszeitraumFactory.create(2025, 3),
+            BigDecimal("1"),
+        )
+
+        assertThat(extractText(pdf)).contains("Steuerschuldnerschaft des Leistungsempfängers")
+    }
+
+    private fun createRechnung(hours: BigDecimal, kunde: Properties = kundenProperties()): String = pdfCreator.createRechnung(
+        UnternehmenPromptResult(kunde, unternehmenProperties()),
         LeistungszeitraumFactory.create(2025, 3),
         hours,
     )

@@ -36,3 +36,6 @@ fun removeLastPathComponent(path: String): String {
     val lastSlashIndex = path.lastIndexOf("/")
     return if (lastSlashIndex >= 0) path.substring(0, lastSlashIndex) else path
 }
+/** Steuersatz in Prozent, der für [steuermodus] tatsächlich gilt (0 bei Reverse Charge). */
+fun effectiveUst(steuermodus: model.Steuermodus, konfigurierteUst: Int): Int =
+    if (steuermodus == model.Steuermodus.REVERSE_CHARGE) 0 else konfigurierteUst

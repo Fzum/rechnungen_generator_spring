@@ -40,6 +40,28 @@ uid=ATU12345678
 email=rechnungen@mein-kunde.at
 ```
 
+#### Reverse Charge (Kunden im EU-Ausland)
+
+Für Geschäftskunden in einem anderen EU-Mitgliedstaat (z. B. Deutschland) geht bei Dienstleistungen
+die Steuerschuld auf den Kunden über. Dafür in der Kunden-Datei `steuer-modus=reverse-charge` setzen:
+
+```properties
+short-name=k2-partnering
+name=K2 Partnering Solutions Deutschland GmbH
+strasse=Neue Mainzer Straße 66-68
+stadt=60311 Frankfurt am Main
+land=Deutschland
+uid=DE123456789
+email=rechnungen@example.com
+steuer-modus=reverse-charge
+```
+
+Die Rechnung wird dann mit 0 % USt, ohne USt-Betrag und mit dem Hinweis
+„Übergang der Steuerschuld auf den Leistungsempfänger (Reverse Charge).“ erstellt. Die `uid` des
+Kunden ist in diesem Modus Pflicht. Ohne `steuer-modus` (oder mit `steuer-modus=inland`) gilt wie
+bisher der Steuersatz aus `abrechnung.ust`. Der Hinweistext lässt sich in der `application.yaml` über
+`abrechnung.reverse-charge-hinweis` anpassen.
+
 ### Unternehmen (Rechnungsaussteller)
 
 Lege eine oder mehrere `.properties`-Dateien im Unterordner `unternehmen/` neben dem JAR ab.

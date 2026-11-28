@@ -1,6 +1,8 @@
 package at.sellemond.software.rechnung_generator_spring
 
+import model.Steuermodus
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
 import java.io.InputStream
 import java.util.*
@@ -43,6 +45,43 @@ internal class UnternehmenPropertiesParserTest {
         assertThat(unternehmen.adresse.land).isEqualTo("land")
         assertThat(unternehmen.adresse.stadt).isEqualTo("stadt")
         assertThat(unternehmen.adresse.strasse).isEqualTo("strasse")
+    }
+
+    @Test
+    internal fun `steuer-modus defaults to inland`() {
+        assertThat(UnternehmenPropertiesParser.parse(minimalProperties()).steuermodus).isEqualTo(Steuermodus.INLAND)
+    }
+
+    @Test
+    internal fun `should read steuer-modus reverse-charge`() {
+        val properties = minimalProperties().apply { setProperty("steuer-modus", "Reverse-Charge") }
+
+        assertThat(UnternehmenPropertiesParser.parse(properties).steuermodus).isEqualTo(Steuermodus.REVERSE_CHARGE)
+    }
+
+    @Test
+    internal fun `reverse-charge without uid is rejected`() {
+        val properties = minimalProperties().apply {
+            setProperty("steuer-modus", "reverse-charge")
+            setProperty("uid", " ")
+        }
+
+        assertThatThrownBy { UnternehmenPropertiesParser.parse(properties) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("uid")
+    }
+
+    @Test
+    internal fun `unknown steuer-modus is rejected`() {
+        val properties = minimalProperties().apply { setProperty("steuer-modus", "steuerfrei") }
+
+        assertThatThrownBy { UnternehmenPropertiesParser.parse(properties) }
+            .isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("reverse-charge")
+    }
+
+    private fun minimalProperties() = Properties().apply {
+        load(getResourceAsStream("kunden/kunde.properties"))
     }
 
     private fun getResourceAsStream(path: String): InputStream? =
