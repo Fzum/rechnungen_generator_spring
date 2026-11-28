@@ -9,9 +9,9 @@ import org.springframework.context.annotation.Configuration
 class PathOpenerConfiguration {
 
     @Bean
-    fun pathOpener() = when (getOperatingSystem()) {
+    fun pathOpener(): PathOpener = when (getOperatingSystem()) {
         MAC -> MacPathOpener()
         WINDOWS -> WindowsPathOpener()
-        OTHER -> throw IllegalStateException("OS not supported")
+        OTHER -> LoggingPathOpener()
     }
 }
